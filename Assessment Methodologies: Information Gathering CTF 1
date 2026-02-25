@@ -1,0 +1,77 @@
+Lab Environment
+
+A website is accessible at http://target.ine.local. Perform reconnaissance and capture the following flags.
+
+Flag 1: This tells search engines what to and what not to avoid.
+Flag 2: What website is running on the target, and what is its version?
+Flag 3: Directory browsing might reveal where files are stored.
+Flag 4: An overlooked backup file in the webroot can be problematic if it reveals sensitive configuration details.
+Flag 5: Certain files may reveal something interesting when mirrored.
+Tools
+
+Firefox
+Curl
+HTTrack
+
+FLAG 1
+
+Como nos que podemos hacer avoid y que no, lo mas recomendable es buscar /robots.txt
+Nos vamos a firefox y bucamos:
+target.ine.local/robots.txt
+FLAG 1 ENCONTRADA
+
+FLAG 2
+
+Como nos esta pidiendo que version, lo que podemos hacer es un escaneo nmap.
+nmap -sV target.ine.local
+
+Como solo nos dio la version del Servicio, necesitamos un poco mas de informacion.
+Ahora usaremos el -A
+nmap -A -sV target.ine.local
+FLAG 2 ENCONTRADA
+
+FLAG 3
+Como nos esta pidiendo buscar en el directorio, las herramientas que usamos son "gobuster dir"
+gobuster dir target.ine.local -w /usr/share/wordlists/dirb/common.txt
+
+Aqui nos dio unos directorios que no se ven publicamente.
+Buscamos en firefox los que tengan /.... 
+No encontramos ninguna FLAG, pero algo clave que tenemos que tener en cuenta es el "backup file" entonces podemos buscar con el comando "-x .bak"
+gobuster dir -u target.ine.local -w /usr/share/wordlists/dirb/common.txt -x .bak
+
+Esto nos dara un directorio que dice "wp-config.bak"
+Otra pista a saber es que es un FILE osea un archivo, esto lo podemos bajar con el comando CURL o solo verlo.
+curl -O target.ine.local/wp-config.bak
+FLAG 4 ENCONTRADA
+
+FLAG 5
+Como nos esta pidiendo que podemos revelar ciertos archivos a traves de "mirrored"
+Para eso usamos la herramienta de "httrack"
+httrack target.ine.local
+
+Despues hacemos nos ponemos en ese directorio con el comando "cd"
+cd target.ine.local
+
+Ahora buscamos informacion de archivos con el comando "ls"
+ls 
+
+Ahora vemos varios archivos.
+Leemos archivos con el comando "cat"
+cat wmlrpc0db0.php
+FLAG 5 ENCONTRADA
+
+
+FLAG 3
+Seguimos buscando con gobuster
+gobuster dir -u target.ine.local/wp-content -w /usr/share/dirb/wordlists/common.txt
+
+Nos dara que tenemos varios directorios.
+El bueno termino siendo /uploads
+Buscamos en firefox:
+target.ine.local/wp-content/uploads
+FLAG3 ENCONTRADA
+
+FIN
+
+
+
