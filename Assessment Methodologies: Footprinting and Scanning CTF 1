@@ -1,0 +1,86 @@
+Lab Environment
+
+In this lab environment, you will be provided with GUI access to a Kali Linux machine. The target machine will be accessible at http://target.ine.local.
+
+Objective: Perform reconnaissance on the target and capture all the flags hidden within the environment.
+
+Flags to Capture:
+
+Flag 1: The server proudly announces its identity in every response. Look closely; you might find something unusual.
+Flag 2: The gatekeeper's instructions often reveal what should remain unseen. Don't forget to read between the lines.
+Flag 3: Anonymous access sometimes leads to forgotten treasures. Connect and explore the directory; you might stumble upon something valuable.
+Flag 4: A well-named database can be quite revealing. Peek at the configurations to discover the hidden treasure.
+Tools
+
+The best tools for this lab are:
+
+Nmap
+FTP
+MySQL
+
+FLAG 1 
+
+Empezamos con un ping scan
+ping -c 4 target.ine.local
+
+Nos aparece que el host esta vivo o "up"
+hacemos un scaneo nmap para ver puertos abiertos
+nmap target.ine.local
+
+Nos aparece los diferentes puertos abiertos 
+hacemos un scaneo mas profundo de nmap
+nmap -p(puertos especificos vistos en el primer scaneo) -A target.ine.local
+
+Nos aparece en el puerto 22 que se puede hacer ftp-login con anonymous.
+Nos aparece que el servidor de ftp nos da la primera FLAG1
+
+FLAG 2
+
+Seguimos viendo y nos aparece un camino en el puerto 80, donde dice /photos y /secret-info 
+Nos vamos a internet y buscamos en la pagina "target.ine.local/secret-info"
+Nos dara una pagina que dice "flag.txt"
+A la pagina vista le agregamos /flag.txt y queda "target.ine.local/secret-info/flag.txt"
+Aqui encontraremos la FLAG 2
+
+FLAG 3
+
+Ya que ftp nos indico que podemos iniciar sesion con anonymous, eso es lo que haremos con este comando.
+ftp target.ine.local
+Usuario: anonymous
+Contraseña: (enter)
+
+Aqui nos metio automaticamente a ftp,
+Hacemos un listado de directorios
+ls
+
+Aqui nos aparecen 2.
+Los mandamos a nuestra computadora con el comando "get"
+get creds.txt
+get flag.txt
+
+Aqui se enviaran a nuestra computadora.
+Ahora abrimos nuestro listado de directorios en nuestra terminal
+ls
+
+Aqui podremos ver las 2
+Abrimos los archivos de texto con "cat"
+cat creds.txt
+Este nos dara unas credenciales que las usaremos para el FLAG4
+
+cat flag.txt
+Encontramos la FLAG 3
+
+FLAG 4 
+Ahora con las credenciales, nos dice que hay una base de datos bien conocida.
+Ahora como sabemos con nuestro scaneo de "nmap" pudivmos ver que era mysql
+Para iniciar sesion en mysql necesitamos la siguiente informacion. usuario y contraseña
+Este sera el comando para iniciar sesion en mysql
+mysql -h target.ine.local -u usuarioencontrado -p 
+Contraseña: contraseñaencontrada@123
+
+Aqui ya estamos dentro de la base de datos.
+Ahora nos toca saber un poco de mysql o si no investigar como se navega a traves de MYSQL
+Usamos el comando para ver las base de datos.
+show databases;
+
+ENCONTRAMOS LA FLAG 4
